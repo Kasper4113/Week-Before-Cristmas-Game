@@ -1,0 +1,23 @@
+{
+  "name": "week-before-cristmas-game",
+  "version": "1.0.0",
+  "description": "",
+  "homepage": "https://github.com/Kasper4113/Week-Before-Cristmas-Game#readme",
+  "bugs": {
+    "url": "https://github.com/Kasper4113/Week-Before-Cristmas-Game/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kasper4113/Week-Before-Cristmas-Game.git"
+  },
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2"
+  }
+}
