@@ -293,3 +293,190 @@
 .duel-arena__back-button {
   left: 4rem;
 }
+
+.game-notice {
+  position: fixed;
+  z-index: 20;
+  top: 16px;
+  left: 50%;
+  max-width: min(90vw, 680px);
+  margin: 0;
+  padding: 10px 16px;
+  transform: translateX(-50%);
+  border: 2px solid #7a2600;
+  border-radius: 8px;
+  background: #fff2d6;
+  color: #442d1e;
+  font-weight: 700;
+  text-align: center;
+}
+
+.host-game__status {
+  max-width: 80vw;
+  margin: 0;
+  color: white;
+  font-size: clamp(16px, 1.8vw, 26px);
+  font-weight: 800;
+  text-align: center;
+  text-shadow: 2px 2px 0 #442d1e;
+}
+
+.duel-arena__team {
+  position: absolute;
+  z-index: 1;
+  bottom: 11%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  width: 46%;
+  height: 45%;
+}
+
+.duel-arena__team--left {
+  left: 1%;
+}
+
+.duel-arena__team--right {
+  right: 1%;
+  flex-direction: row-reverse;
+}
+
+.duel-arena__unit {
+  display: flex;
+  flex: 1 1 25%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  height: 100%;
+}
+
+.duel-arena__unit--empty {
+  visibility: hidden;
+}
+
+.duel-arena__health {
+  position: relative;
+  z-index: 2;
+  margin-bottom: 4px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: #fff2d6;
+  color: #172033;
+  font-size: clamp(12px, 1.1vw, 18px);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.duel-arena__character {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  object-fit: contain;
+}
+
+.duel-arena__unit-name {
+  max-width: 100%;
+  color: white;
+  font-size: clamp(11px, 1vw, 16px);
+  font-weight: 800;
+  text-shadow: 2px 2px 0 #442d1e;
+  white-space: nowrap;
+}
+
+.duel-arena__dice-panel {
+  position: absolute;
+  z-index: 3;
+  top: clamp(70px, 12vh, 130px);
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transform: translateX(-50%);
+  color: white;
+  font-size: clamp(16px, 1.8vw, 26px);
+  font-weight: 800;
+  text-align: center;
+  text-shadow: 2px 2px 0 #442d1e;
+}
+
+.duel-arena__dice-face {
+  width: clamp(40px, 5vw, 72px);
+  height: auto;
+}
+
+.duel-arena__effect {
+  margin: 0;
+  text-transform: capitalize;
+}
+
+.duel-arena__turn,
+.duel-arena__result {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  width: min(80%, 700px);
+  margin: 0;
+  transform: translateX(-50%);
+  color: white;
+  font-size: clamp(15px, 1.6vw, 24px);
+  font-weight: 800;
+  text-align: center;
+  text-shadow: 2px 2px 0 #442d1e;
+}
+
+.duel-arena__turn {
+  top: 31%;
+}
+
+.duel-arena__result {
+  top: 37%;
+}
+
+.duel-arena__actions {
+  position: absolute;
+  z-index: 4;
+  bottom: 2%;
+  left: 50%;
+  display: flex;
+  gap: clamp(8px, 2vw, 28px);
+  transform: translateX(-50%);
+}
+
+.duel-arena__action:disabled {
+  cursor: not-allowed;
+  filter: grayscale(0.7);
+  opacity: 0.6;
+}
+
+@media (max-width: 700px) {
+  .duel-arena__team {
+    bottom: 13%;
+    width: 49%;
+    height: 37%;
+  }
+
+  .duel-arena__health {
+    padding: 2px 4px;
+  }
+
+  .duel-arena__unit-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .duel-arena__turn {
+    top: 38%;
+  }
+
+  .duel-arena__result {
+    top: 43%;
+  }
+
+  .duel-arena__action {
+    width: clamp(140px, 32vw, 200px);
+    height: clamp(52px, 12vw, 72px);
+  }
+}

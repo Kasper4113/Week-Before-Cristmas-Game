@@ -1,10 +1,58 @@
 import { createBackButton } from "./backButton.js";
 import { createCharacter } from "./class.js";
 import { createTitle } from "./title.js";
+import { createTextButton } from "./button.js";
 
 export const duelArenaImageUrl = "/img/baggrounds/DuelArena.png";
 
-export function createDuelArena(className, onBack) {
+const effectLabels = {
+  aoe: "Area damage",
+  singleTarget: "Single target damage",
+  guard: "Guard",
+  tumble: "Tumble",
+  miss: "Miss",
+  summonMinion: "Summon minion",
+};
+
+function createUnit(className, direction, health, name, empty = false) {
+  const unit = document.createElement("div");
+  unit.className = `duel-arena__unit${empty ? " duel-arena__unit--empty" : ""}`;
+
+  if (!empty) {
+    const healthLabel = document.createElement("span");
+    healthLabel.className = "duel-arena__health";
+    healthLabel.textContent = `${health} HP`;
+
+    const character = createCharacter(className, direction, {
+      className: "duel-arena__character",
+    });
+
+    const nameLabel = document.createElement("span");
+    nameLabel.className = "duel-arena__unit-name";
+    nameLabel.textContent = name;
+    unit.append(healthLabel, character, nameLabel);
+  }
+
+  return unit;
+}
+
+function createTeam(player, direction) {
+  const team = document.createElement("section");
+  team.className = `duel-arena__team duel-arena__team--${direction}`;
+  team.setAttribute("aria-label", `${player.name}'s team`);
+
+  const isLeft = direction === "left";
+  const className = player.className.charAt(0).toUpperCase() + player.className.slice(1);
+  const units = player.minions.map((minion, index) => minion
+    ? createUnit("Minion", isLeft ? "right" : "left", minion.health, `Minion ${index + 1}`)
+    : createUnit("", isLeft ? "right" : "left", 0, "", true));
+
+  units.push(createUnit(className, isLeft ? "right" : "left", player.health, player.name));
+  team.append(...units);
+  return team;
+}
+
+export function createDuelArena(game, playerId, onAction, onBack) {
   const page = document.createElement("main");
   page.className = "duel-arena";
 
@@ -18,17 +66,69 @@ export function createDuelArena(className, onBack) {
   backgroundImage.setAttribute("aria-hidden", "true");
 
   const title = createTitle();
-  const character = createCharacter(className, "left", {
-    className: "duel-arena__character",
-  });
+  const [player1, player2] = game.players;
+  const leftPlayer = player1;
+  const rightPlayer = player2;
+  const localPlayer = game.players.find((player) => player.id === playerId);
+  const localTurn = Boolean(localPlayer?.isActive);
 
-  background.append(backgroundImage, character, title);
+  if (leftPlayer && rightPlayer) {
+    background.append(
+      createTeam(leftPlayer, "left"),
+      createTeam(rightPlayer, "right"),
+    );
+  }
+
+  const dicePanel = document.createElement("div");
+  dicePanel.className = "duel-arena__dice-panel";
+  dicePanel.setAttribute("aria-live", "polite");
+  const lastAction = game.lastAction;
+  if (lastAction?.roll) {
+    const diceFace = document.createElement("img");
+    diceFace.className = "duel-arena__dice-face";
+    diceFace.src = `/img/props/dice/diceFace${lastAction.roll}.svg`;
+    diceFace.alt = `Dice face ${lastAction.roll}`;
+    dicePanel.append(diceFace);
+
+    const effect = document.createElement("p");
+    effect.className = "duel-arena__effect";
+    effect.textContent = effectLabels[lastAction.effect] || lastAction.effect;
+    dicePanel.append(effect);
+  }
+
+  const turnStatus = document.createElement("p");
+  turnStatus.className = "duel-arena__turn";
+  turnStatus.textContent = game.status === "finished"
+    ? localPlayer?.status === "win" ? "You won!" : "You lost!"
+    : localTurn ? "Your turn" : "Opponent's turn";
+
+  const result = document.createElement("p");
+  result.className = "duel-arena__result";
+  result.setAttribute("aria-live", "polite");
+  result.textContent = lastAction?.message || "";
+
+  const actions = document.createElement("div");
+  actions.className = "duel-arena__actions";
+  const basicAttack = createTextButton("Basic Atk", {
+    className: "duel-arena__action",
+    onClick: () => onAction("basicAttack"),
+  });
+  const rollDice = createTextButton("Roll Dice", {
+    className: "duel-arena__action",
+    onClick: () => onAction("roll"),
+  });
+  basicAttack.disabled = !localTurn || game.status !== "playing";
+  rollDice.disabled = !localTurn || game.status !== "playing";
+  actions.append(basicAttack, rollDice);
+  background.append(dicePanel, turnStatus, result, actions);
+
+  background.append(backgroundImage, title);
   const backButton = createBackButton(onBack);
   backButton.classList.add("duel-arena__back-button");
   page.append(backButton, background);
   return page;
 }
 
-export function mountDuelArena(root, className, onBack) {
-  root.replaceChildren(createDuelArena(className, onBack));
+export function mountDuelArena(root, game, playerId, onAction, onBack) {
+  root.replaceChildren(createDuelArena(game, playerId, onAction, onBack));
 }

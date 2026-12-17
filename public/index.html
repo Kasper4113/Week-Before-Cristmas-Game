@@ -9,66 +9,6 @@
   </head>
   <body>
     <div id="app"></div>
-    <script type="module">
-      import { mountFrontPage } from "/assets/js/view/frontpageView.js";
-      import { mountHostOrJoin } from "/assets/js/view/hostOrJoin.js";
-      import { mountHostGame } from "/assets/js/view/hostGame.js";
-      import { mountJoinGame } from "/assets/js/view/joinGame.js";
-      import { mountChooseClass } from "/assets/js/view/chooseClass.js";
-      import { mountDuelArena } from "/assets/js/view/duelArena.js";
-
-      const app = document.getElementById("app");
-      const screenHistory = [];
-      let currentScreen;
-
-      function navigateTo(screen) {
-        screenHistory.push(currentScreen);
-        currentScreen = screen;
-        currentScreen();
-      }
-
-      function goBack() {
-        const previousScreen = screenHistory.pop();
-        if (!previousScreen) return;
-        currentScreen = previousScreen;
-        currentScreen();
-      }
-
-      function showHostOrJoin() {
-        mountHostOrJoin(
-          app,
-          () => navigateTo(showJoinGame),
-          () => navigateTo(showHostGame),
-          goBack,
-        );
-      }
-
-      function showHostGame() {
-        mountHostGame(app, () => navigateTo(showChooseClass), goBack);
-      }
-
-      function showJoinGame() {
-        mountJoinGame(app, () => navigateTo(showChooseClass), goBack);
-      }
-
-      function showChooseClass() {
-        mountChooseClass(
-          app,
-          (className) => navigateTo(() => showDuelArena(className)),
-          goBack,
-        );
-      }
-
-      function showDuelArena(className) {
-        mountDuelArena(app, className, goBack);
-      }
-
-      function showFrontPage() {
-        mountFrontPage(app, () => navigateTo(showHostOrJoin));
-      }
-
-      currentScreen = showFrontPage;
-      currentScreen();
-    </script>
+    <script type="module" src="/assets/js/app.js"></script>
   </body>
 </html>
