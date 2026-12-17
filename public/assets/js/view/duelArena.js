@@ -14,9 +14,24 @@ const effectLabels = {
   summonMinion: "Summon minion",
 };
 
-function createUnit(className, direction, health, name, empty = false) {
+function createUnit(
+  className,
+  direction,
+  health,
+  name,
+  empty = false,
+  isPlayer = false,
+  minionPosition = 0,
+) {
   const unit = document.createElement("div");
-  unit.className = `duel-arena__unit${empty ? " duel-arena__unit--empty" : ""}`;
+  unit.className = [
+    "duel-arena__unit",
+    empty ? "duel-arena__unit--empty" : "",
+    isPlayer ? "duel-arena__unit--player" : "",
+    isPlayer && className === "Knight" ? "duel-arena__unit--knight" : "",
+    minionPosition ? "duel-arena__unit--minion" : "",
+    minionPosition ? `duel-arena__unit--minion-${minionPosition}` : "",
+  ].filter(Boolean).join(" ");
 
   if (!empty) {
     const healthLabel = document.createElement("span");
@@ -24,13 +39,19 @@ function createUnit(className, direction, health, name, empty = false) {
     healthLabel.textContent = `${health} HP`;
 
     const character = createCharacter(className, direction, {
-      className: "duel-arena__character",
+      className: [
+        "duel-arena__character",
+        isPlayer && className === "Knight" ? "duel-arena__character--knight" : "",
+        isPlayer && (className === "Mage" || className === "Ranger")
+          ? "duel-arena__character--smaller"
+          : "",
+      ].filter(Boolean).join(" "),
     });
 
     const nameLabel = document.createElement("span");
     nameLabel.className = "duel-arena__unit-name";
     nameLabel.textContent = name;
-    unit.append(healthLabel, character, nameLabel);
+    unit.append(character, nameLabel, healthLabel);
   }
 
   return unit;
@@ -44,10 +65,25 @@ function createTeam(player, direction) {
   const isLeft = direction === "left";
   const className = player.className.charAt(0).toUpperCase() + player.className.slice(1);
   const units = player.minions.map((minion, index) => minion
-    ? createUnit("Minion", isLeft ? "right" : "left", minion.health, `Minion ${index + 1}`)
+    ? createUnit(
+      "Minion",
+      isLeft ? "right" : "left",
+      minion.health,
+      `Minion ${index + 1}`,
+      false,
+      false,
+      index + 1,
+    )
     : createUnit("", isLeft ? "right" : "left", 0, "", true));
 
-  units.push(createUnit(className, isLeft ? "right" : "left", player.health, player.name));
+  units.push(createUnit(
+    className,
+    isLeft ? "right" : "left",
+    player.health,
+    className,
+    false,
+    true,
+  ));
   team.append(...units);
   return team;
 }
