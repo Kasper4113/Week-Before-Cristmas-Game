@@ -3,195 +3,72 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Simple Socket.IO Chat</title>
-    <style>
-      :root {
-        color-scheme: light;
-        font-family: system-ui, sans-serif;
-        background: #f3f4f6;
-        color: #172033;
-      }
-
-      body {
-        box-sizing: border-box;
-        margin: 0 auto;
-        max-width: 720px;
-        min-height: 100vh;
-        padding: 24px 16px;
-      }
-
-      main {
-        display: flex;
-        flex-direction: column;
-        min-height: min(760px, calc(100vh - 48px));
-        background: white;
-        border: 1px solid #d8deea;
-        border-radius: 12px;
-        padding: 20px;
-      }
-
-      h1 {
-        margin: 0 0 4px;
-      }
-
-      #connection-status,
-      #feedback {
-        min-height: 1.5em;
-        margin: 4px 0 16px;
-        color: #526078;
-      }
-
-      #feedback {
-        color: #a12622;
-      }
-
-      label {
-        display: block;
-        margin-bottom: 6px;
-        font-weight: 600;
-      }
-
-      input,
-      button {
-        box-sizing: border-box;
-        border: 1px solid #aeb8c9;
-        border-radius: 6px;
-        font: inherit;
-        padding: 10px 12px;
-      }
-
-      #name {
-        width: 100%;
-        max-width: 260px;
-      }
-
-      #messages {
-        flex: 1;
-        min-height: 220px;
-        overflow-y: auto;
-        list-style: none;
-        margin: 18px 0;
-        padding: 12px;
-        border: 1px solid #e0e5ed;
-        border-radius: 8px;
-      }
-
-      #messages li {
-        overflow-wrap: anywhere;
-        padding: 6px 0;
-      }
-
-      .time {
-        margin-left: 8px;
-        color: #667085;
-        font-size: 0.8rem;
-      }
-
-      #chat-form {
-        display: flex;
-        gap: 8px;
-      }
-
-      #message {
-        flex: 1;
-        min-width: 0;
-      }
-
-      button {
-        border-color: #2457c5;
-        background: #2457c5;
-        color: white;
-        cursor: pointer;
-      }
-
-      button:hover {
-        background: #1b439c;
-      }
-    </style>
+    <title>Stickman Game</title>
+    <link rel="stylesheet" href="/assets/css/background.css" />
+    <link rel="stylesheet" href="/assets/css/props.css" />
   </head>
   <body>
-    <main>
-      <h1>Simple chat</h1>
-      <p id="connection-status" role="status">Connecting...</p>
-      <label for="name">Your name</label>
-      <input id="name" maxlength="24" autocomplete="nickname" value="Guest" />
-      <p id="feedback" role="alert"></p>
-      <ul id="messages" aria-live="polite" aria-label="Chat messages"></ul>
-      <form id="chat-form">
-        <input
-          id="message"
-          maxlength="500"
-          autocomplete="off"
-          placeholder="Write a message..."
-          aria-label="Message"
-          required
-        />
-        <button type="submit">Send</button>
-      </form>
-    </main>
-    <!-- Load Socket.IO's browser library from the server. -->
-    <script src="/socket.io/socket.io.js"></script>
-    <script>
-      // Connect this browser to the Socket.IO server that served this page.
-      const socket = io();
+    <div id="app"></div>
+    <script type="module">
+      import { mountFrontPage } from "/assets/js/view/frontpageView.js";
+      import { mountHostOrJoin } from "/assets/js/view/hostOrJoin.js";
+      import { mountHostGame } from "/assets/js/view/hostGame.js";
+      import { mountJoinGame } from "/assets/js/view/joinGame.js";
+      import { mountChooseClass } from "/assets/js/view/chooseClass.js";
+      import { mountDuelArena } from "/assets/js/view/duelArena.js";
 
-      // Find the page elements that JavaScript needs to update.
-      const status = document.getElementById("connection-status");
-      const feedback = document.getElementById("feedback");
-      const messages = document.getElementById("messages");
-      const nameInput = document.getElementById("name");
-      const messageInput = document.getElementById("message");
-      const form = document.getElementById("chat-form");
+      const app = document.getElementById("app");
+      const screenHistory = [];
+      let currentScreen;
 
-      // Show a successful Socket.IO connection.
-      socket.on("connect", () => {
-        status.textContent = "Connected";
-      });
+      function navigateTo(screen) {
+        screenHistory.push(currentScreen);
+        currentScreen = screen;
+        currentScreen();
+      }
 
-      // Explain that Socket.IO is trying to reconnect after a connection loss.
-      socket.on("disconnect", () => {
-        status.textContent = "Disconnected — trying to reconnect...";
-      });
+      function goBack() {
+        const previousScreen = screenHistory.pop();
+        if (!previousScreen) return;
+        currentScreen = previousScreen;
+        currentScreen();
+      }
 
-      // Display every chat message received from the server.
-      socket.on("chat:message", (message) => {
-        const item = document.createElement("li");
-        const name = document.createElement("strong");
-        const text = document.createElement("span");
-        const time = document.createElement("span");
+      function showHostOrJoin() {
+        mountHostOrJoin(
+          app,
+          () => navigateTo(showJoinGame),
+          () => navigateTo(showHostGame),
+          goBack,
+        );
+      }
 
-        name.textContent = `${message.name}: `;
-        text.textContent = message.text;
-        time.className = "time";
-        time.textContent = new Date(message.timestamp).toLocaleTimeString();
-        item.append(name, text, time);
-        messages.append(item);
-        messages.scrollTop = messages.scrollHeight;
-      });
+      function showHostGame() {
+        mountHostGame(app, () => navigateTo(showChooseClass), goBack);
+      }
 
-      // Show a validation error sent by the server.
-      socket.on("chat:error", (message) => {
-        feedback.textContent = message;
-      });
+      function showJoinGame() {
+        mountJoinGame(app, () => navigateTo(showChooseClass), goBack);
+      }
 
-      // Run when the user submits the chat form.
-      form.addEventListener("submit", (event) => {
-        event.preventDefault();
-        const name = nameInput.value.trim();
-        const text = messageInput.value.trim();
+      function showChooseClass() {
+        mountChooseClass(
+          app,
+          (className) => navigateTo(() => showDuelArena(className)),
+          goBack,
+        );
+      }
 
-        // Prevent the browser from emitting an incomplete message.
-        if (!name || !text) {
-          feedback.textContent = "Enter a name and a message.";
-          return;
-        }
+      function showDuelArena(className) {
+        mountDuelArena(app, className, goBack);
+      }
 
-        // Send the name and text to the server with the chat:message event name.
-        feedback.textContent = "";
-        socket.emit("chat:message", { name, text });
-        messageInput.value = "";
-        messageInput.focus();
-      });
+      function showFrontPage() {
+        mountFrontPage(app, () => navigateTo(showHostOrJoin));
+      }
+
+      currentScreen = showFrontPage;
+      currentScreen();
     </script>
   </body>
 </html>

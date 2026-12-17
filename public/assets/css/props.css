@@ -1,0 +1,295 @@
+.screen-title {
+  position: absolute;
+  z-index: 2;
+  top: clamp(12px, 3vh, 32px);
+  left: 50%;
+  width: min(216px, 28vw);
+  height: auto;
+  transform: translateX(-50%);
+  image-rendering: auto;
+  pointer-events: none;
+}
+
+.screen-back-button {
+  position: fixed;
+  z-index: 10;
+  top: 12px;
+  left: 20rem;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.screen-back-button img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.screen-back-button:focus-visible {
+  outline: 3px solid #fff2a8;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.game-button {
+  position: relative;
+  width: clamp(180px, 12vw, 260px);
+  height: clamp(63px, 4.2vw, 91px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.game-button__image,
+.game-button__text {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.game-button__text {
+  display: grid;
+  place-items: center;
+  color: white;
+  font-size: clamp(18px, 1.7vw, 32px);
+  font-weight: 800;
+  text-transform: uppercase;
+  text-shadow: 2px 2px 0 #194500;
+}
+
+.game-button:hover {
+  filter: brightness(1.08);
+}
+
+.game-button:focus-visible {
+  outline: 3px solid #fff2a8;
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.front-page__play {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 20%;
+  transform: translate(-50%, -50%);
+}
+
+.host-or-join__buttons {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 30%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(12px, 2vh, 24px);
+}
+
+.host-or-join__character {
+  position: absolute;
+  z-index: 1;
+  bottom: 19%;
+  width: 24%;
+  height: 45%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* Adjust left, bottom, width, and height here to fine-tune each character. */
+.host-or-join__character--ranger {
+  right: 8%;
+}
+
+.host-or-join__character--mage {
+  left: 8%;
+}
+
+.join-game__form {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(12px, 2vh, 24px);
+  width: min(80vw, 420px);
+  transform: translate(-50%, -50%);
+}
+
+.join-game__prompt {
+  color: white;
+  font-size: clamp(20px, 2vw, 32px);
+  font-weight: 800;
+  text-shadow: 2px 2px 0 #442d1e;
+}
+
+.join-game__code {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 16px;
+  border: 3px solid #194500;
+  border-radius: 8px;
+  background: #fff;
+  color: #172033;
+  font: inherit;
+  font-size: clamp(24px, 3vw, 40px);
+  text-align: center;
+}
+
+.join-game__code::placeholder {
+  color: #7a7a7a;
+  opacity: 1;
+}
+
+.host-game__controls {
+  position: absolute;
+  z-index: 2;
+  top: clamp(110px, 14vh, 150px);
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1.5vh, 18px);
+  transform: translateX(-50%);
+}
+
+.host-game__button .game-button__text {
+  font-size: clamp(16px, 1.5vw, 28px);
+}
+
+.host-game__code {
+  margin: 0;
+  color: white;
+  font-size: clamp(18px, 2vw, 30px);
+  font-weight: 800;
+  text-shadow: 2px 2px 0 #442d1e;
+  white-space: nowrap;
+}
+
+.host-game__player {
+  position: absolute;
+  z-index: 1;
+  bottom: 19%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 24%;
+  height: 45%;
+  pointer-events: none;
+}
+
+.host-game__player--pending {
+  left: 8%;
+}
+
+.host-game__player--host {
+  right: 8%;
+}
+
+.host-game__character {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  object-fit: contain;
+}
+
+.host-game__player-label {
+  color: white;
+  font-size: clamp(16px, 1.8vw, 26px);
+  font-weight: 800;
+  text-shadow: 2px 2px 0 #442d1e;
+}
+
+.choose-class__option {
+  position: absolute;
+  z-index: 1;
+  bottom: 3%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 28%;
+  height: 70%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: white;
+  text-align: center;
+  text-shadow: 2px 2px 0 #442d1e;
+  cursor: pointer;
+}
+
+.choose-class__option:focus-visible {
+  outline: 3px solid #fff2a8;
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.choose-class__option--mage {
+  left: 3%;
+}
+
+.choose-class__option--knight {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.choose-class__option--ranger {
+  right: 3%;
+}
+
+.choose-class__name {
+  margin: 0 0 8px;
+  font-size: clamp(18px, 2vw, 30px);
+  font-weight: 800;
+}
+
+.choose-class__character {
+  display: block;
+  width: 100%;
+  height: 45vh;
+  flex: 0 0 45vh;
+  object-fit: contain;
+}
+
+.choose-class__option--mage .choose-class__character,
+.choose-class__option--ranger .choose-class__character {
+  transform: scale(0.8);
+}
+
+.choose-class__stats {
+  margin-top: 8px;
+  font-size: clamp(12px, 1.4vw, 20px);
+  font-weight: 700;
+}
+
+.choose-class__stats p {
+  margin: 2px 0;
+  white-space: nowrap;
+}
+
+.duel-arena__character {
+  position: absolute;
+  z-index: 1;
+  right: calc(4% - 2rem);
+  bottom: calc(8% + 4rem);
+  width: 21%;
+  height: 40.6%;
+  object-fit: contain;
+}
+
+.duel-arena__back-button {
+  left: 4rem;
+}
