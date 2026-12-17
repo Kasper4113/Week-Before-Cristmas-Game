@@ -1,16 +1,16 @@
 import { classStats } from "../players/classStats.js";
 
-export type AttackTarget = {
+export interface AttackTarget {
   health: number;
   incomingDamageMultiplier?: number;
-};
+}
 
-export type AttackPositions = {
+export interface AttackPositions {
   position1: AttackTarget | null;
   position2: AttackTarget | null;
   position3: AttackTarget | null;
   position4: AttackTarget;
-};
+}
 
 export function basicAttack(
   selectedClass: string,

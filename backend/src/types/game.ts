@@ -4,13 +4,13 @@ export type GameStatus = "waiting" | "playing" | "finished";
 
 export type TurnAction = "basicAttack" | "roll";
 
-export type MinionAttackResult = {
+export interface MinionAttackResult {
   minionPosition: number;
   targetPosition: number;
   damage: number;
-};
+}
 
-export type TurnResult = {
+export interface TurnResult {
   playerId: string;
   action: TurnAction;
   roll: number | null;
@@ -20,32 +20,32 @@ export type TurnResult = {
   summonedPosition: number | null;
   minionAttacks: MinionAttackResult[];
   message: string;
-};
+}
 
-export type GameState = {
+export interface GameState {
   code: string;
   hostPlayerId: string;
   status: GameStatus;
   turnNumber: number;
   players: GamePlayer[];
   lastAction: TurnResult | null;
-};
+}
 
-export type GameView = {
+export interface GameView {
   code: string;
   hostPlayerId: string;
   status: GameStatus;
   turnNumber: number;
   players: PlayerView[];
   lastAction: TurnResult | null;
-};
+}
 
-export type SocketData = {
+export interface SocketData {
   gameCode?: string;
   playerId?: string;
-};
+}
 
-export type ClientToServerEvents = {
+export interface ClientToServerEvents {
   "lobby:host": (payload: { playerName: string; className: PlayerClass }) => void;
   "lobby:join": (
     payload: { code: string; playerName: string; className: PlayerClass },
@@ -53,9 +53,9 @@ export type ClientToServerEvents = {
   "lobby:start": () => void;
   "lobby:leave": () => void;
   "match:action": (payload: { action: TurnAction }) => void;
-};
+}
 
-export type ServerToClientEvents = {
+export interface ServerToClientEvents {
   "lobby:created": (payload: { game: GameView; playerId: string }) => void;
   "lobby:joined": (payload: { game: GameView; playerId: string }) => void;
   "lobby:updated": (game: GameView) => void;
@@ -63,4 +63,4 @@ export type ServerToClientEvents = {
   "match:started": (game: GameView) => void;
   "match:updated": (game: GameView) => void;
   "game:error": (message: string) => void;
-};
+}
