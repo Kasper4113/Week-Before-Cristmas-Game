@@ -1,0 +1,33 @@
+# Game backend
+
+Start the backend from the repository root:
+
+```sh
+npm run dev:backend
+```
+
+It listens on port `3001` by default. `GET /health` returns the server health.
+Set `PORT` to change the port or `CLIENT_ORIGIN` to configure the Socket.IO CORS
+origin.
+
+## Socket.IO events
+
+Client events:
+
+- `lobby:host` with `{ playerName, className }`
+- `lobby:join` with `{ code, playerName, className }`
+- `lobby:start` (host only; requires two players)
+- `match:action` with `{ action: "basicAttack" | "roll" }`
+- `lobby:leave`
+
+The server responds with `lobby:created` (host) or `lobby:joined` (joining
+player), each with `{ game, playerId }`. It also emits `lobby:updated`,
+`match:started`, `match:updated`, `lobby:closed`, or `game:error`. Game state
+updates include the join code, host player ID, both players, their
+class/health/status, minion positions, active-player flags, and the most recent
+turn result.
+
+Classes are `ranger`, `mage`, and `knight`. Each turn, the active player chooses
+a basic attack or a die roll. Minions have 20 health and 2 attack damage, attack
+automatically on their owner's turn, and can occupy positions 1–3. The hero
+occupies position 4.

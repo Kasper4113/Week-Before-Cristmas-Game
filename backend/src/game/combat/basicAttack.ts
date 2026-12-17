@@ -1,13 +1,20 @@
 import { classStats } from "../players/classStats.js";
 
+export type AttackTarget = {
+  health: number;
+  incomingDamageMultiplier?: number;
+};
+
+export type AttackPositions = {
+  position1: AttackTarget | null;
+  position2: AttackTarget | null;
+  position3: AttackTarget | null;
+  position4: AttackTarget;
+};
+
 export function basicAttack(
   selectedClass: string,
-  positions: {
-    position1: { health: number } | null;
-    position2: { health: number } | null;
-    position3: { health: number } | null;
-    position4: { health: number } | null;
-  },
+  positions: AttackPositions,
 ): { position: number; damage: number } | null {
   const attackerClass = classStats.find(
     (classStat) => classStat.name === selectedClass,
@@ -17,6 +24,13 @@ export function basicAttack(
     throw new Error(`Unknown class: ${selectedClass}`);
   }
 
+  return basicAttackWithDamage(attackerClass.baseDamage, positions);
+}
+
+export function basicAttackWithDamage(
+  baseDamage: number,
+  positions: AttackPositions,
+): { position: number; damage: number } | null {
   const target = [
     { position: 1, enemy: positions.position1 },
     { position: 2, enemy: positions.position2 },
@@ -28,8 +42,22 @@ export function basicAttack(
     return null;
   }
 
-  const damage = Math.min(attackerClass.baseDamage, target.enemy.health);
-  target.enemy.health -= damage;
+  const damage = applyDamage(target.enemy, baseDamage);
 
   return { position: target.position, damage };
+}
+
+export function applyDamage(target: AttackTarget, baseDamage: number): number {
+  if (target.health <= 0 || baseDamage <= 0) {
+    return 0;
+  }
+
+  const adjustedDamage = Math.max(
+    0,
+    Math.round(baseDamage * (target.incomingDamageMultiplier ?? 1)),
+  );
+  const damage = Math.min(target.health, adjustedDamage);
+  target.health -= damage;
+
+  return damage;
 }

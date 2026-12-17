@@ -1,11 +1,15 @@
-import { createTextButton, CREATE_MATCH_BUTTON } from "./button.js";
+import { createTextButton } from "./button.js";
 import { createBackButton } from "./backButton.js";
 import { createCharacter } from "./class.js";
 import { createTitle } from "./title.js";
 
 export const hostGameImageUrl = "/img/baggrounds/HostGround.png";
 
-export function createHostGame(onCreateMatch, onBack) {
+function classLabel(className) {
+  return className.charAt(0).toUpperCase() + className.slice(1);
+}
+
+export function createHostGame(game, playerId, onStart, onBack) {
   const page = document.createElement("main");
   page.className = "host-game";
 
@@ -22,40 +26,60 @@ export function createHostGame(onCreateMatch, onBack) {
   const controls = document.createElement("div");
   controls.className = "host-game__controls";
 
-  const createMatchButton = createTextButton(CREATE_MATCH_BUTTON, {
-    className: "host-game__button",
-    onClick: onCreateMatch,
-  });
-
   const code = document.createElement("p");
   code.className = "host-game__code";
-  code.textContent = "Your code is: _ _ _ _ _ _";
-  controls.append(createMatchButton, code);
+  code.textContent = `Your code is: ${game.code}`;
+  controls.append(code);
 
-  const pendingPlayer = document.createElement("div");
-  pendingPlayer.className = "host-game__player host-game__player--pending";
-  const pendingCharacter = createCharacter("Pending", "right", {
-    className: "host-game__character",
-  });
-  const pendingLabel = document.createElement("span");
-  pendingLabel.className = "host-game__player-label";
-  pendingLabel.textContent = "PENDING";
-  pendingPlayer.append(pendingCharacter, pendingLabel);
+  const hostPlayer = game.players.find((player) => player.id === game.hostPlayerId);
+  const opponent = game.players.find((player) => player.id !== game.hostPlayerId);
+  const localIsHost = playerId === game.hostPlayerId;
+  const leftPlayer = opponent;
+  const rightPlayer = hostPlayer;
 
-  const hostPlayer = document.createElement("div");
-  hostPlayer.className = "host-game__player host-game__player--host";
-  const hostCharacter = createCharacter("Ranger", "left", {
-    className: "host-game__character",
-  });
-  const hostLabel = document.createElement("span");
-  hostLabel.className = "host-game__player-label";
-  hostLabel.textContent = "YOU";
-  hostPlayer.append(hostCharacter, hostLabel);
+  const createLobbyPlayer = (player, position) => {
+    const playerElement = document.createElement("div");
+    playerElement.className = `host-game__player host-game__player--${position}`;
+
+    const character = createCharacter(
+      player ? classLabel(player.className) : "Pending",
+      position === "host" ? "left" : "right",
+      { className: "host-game__character" },
+    );
+    const label = document.createElement("span");
+    label.className = "host-game__player-label";
+    if (player) {
+      label.textContent = player.id === playerId
+        ? `YOU · ${player.name.toUpperCase()}`
+        : player.name.toUpperCase();
+    } else {
+      label.textContent = "WAITING FOR PLAYER";
+    }
+    playerElement.append(character, label);
+    return playerElement;
+  };
+
+  const pendingPlayer = createLobbyPlayer(leftPlayer, "pending");
+  const hostPlayerElement = createLobbyPlayer(rightPlayer, "host");
+
+  if (onStart) {
+    controls.append(createTextButton("Start Match", {
+      className: "host-game__button",
+      onClick: onStart,
+    }));
+  } else {
+    const lobbyStatus = document.createElement("p");
+    lobbyStatus.className = "host-game__status";
+    lobbyStatus.textContent = game.players.length === 2
+      ? localIsHost ? "Ready to start!" : "Waiting for the host to start"
+      : "Waiting for another player to join";
+    controls.append(lobbyStatus);
+  }
 
   background.append(
     backgroundImage,
     pendingPlayer,
-    hostPlayer,
+    hostPlayerElement,
     title,
     controls,
   );
@@ -63,6 +87,6 @@ export function createHostGame(onCreateMatch, onBack) {
   return page;
 }
 
-export function mountHostGame(root, onCreateMatch, onBack) {
-  root.replaceChildren(createHostGame(onCreateMatch, onBack));
+export function mountHostGame(root, game, playerId, onStart, onBack) {
+  root.replaceChildren(createHostGame(game, playerId, onStart, onBack));
 }

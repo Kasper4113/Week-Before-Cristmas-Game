@@ -1,0 +1,39 @@
+this is a turnbased pvp game
+
+START SCREEN
+there is a single button that says play on it
+
+OPTIONS
+Before starting a game they choose between 3 classes
+RANGER - 100 HP - 10 ATK, MAGE - 85 HP - 12 ATK, KNIGHT - 125 HP - 8 ATK
+
+HOST/JOIN
+you are now precented with 2 options which are join game and host game
+if you press host game you will be sent into a lobby screen where you will be waiting for your opponent with a join code at the top
+if you press join game a model will pop up prompting a code to be inserted and once inserted they will be put into the respective lobby
+once both players are in the person hosting the game can press create match to go into the gameplay
+
+TO START THE GAME
+Both players roll their respective die
+whichever has the higher amount starts
+if its a tie they both re-roll until its no longer a tie
+
+GAMEPLAY
+the starting player has the option between rolling the die or basic attacking that is their turn and after they have chosen and the effect has occured it switched to the opponent
+basic attack does the classes base damage stat
+to the first person in line
+each player stands on there own position 4 while positions 1-3 are either free or ocupied by minions
+
+DICE:
+rolling the die has these effects based on the outcome 
+1: AOE - 25 damage (hits all positions)
+2: Single Target - 40 damage
+3: guard - reduce following turn damage by 80%
+4: tumble - following turn take 10% more damage 
+5: miss - nothing happens you just lose your turn
+6: summon minion - spawns a minion in front of you 
+MINION: Stats - 20 HP - 20 ATK
+auto basic attacks every turn
+!!! IF !!! you get 3 summoned minions at once, and you hit 6 on dice again you just lose the turn
+
+If a player run out of health they lose and the opponent wins

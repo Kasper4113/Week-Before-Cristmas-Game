@@ -14,11 +14,15 @@ const diceEffects = [
     duration: "followingTurn",
   },
   { roll: 5, effect: "miss", turnLost: true },
-  { roll: 6, effect: "summonMinion", spawnPosition: "inFront" },
-];
+  { roll: 6, effect: "summonMinion", spawnPositions: [1, 2, 3] },
+] as const;
+
+export function rollD6(): number {
+  return Math.floor(Math.random() * 6) + 1;
+}
 
 export function rollDice() {
-  const roll = Math.floor(Math.random() * 6) + 1;
+  const roll = rollD6();
   const result = diceEffects.find((diceEffect) => diceEffect.roll === roll);
 
   if (!result) {
