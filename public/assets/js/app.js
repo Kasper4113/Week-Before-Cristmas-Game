@@ -6,7 +6,7 @@ import { mountHostOrJoin } from "./view/hostOrJoin.js";
 import { mountJoinGame } from "./view/joinGame.js";
 
 const app = document.getElementById("app");
-const socketUrl = `https://backend-production-e66d1f68.up.railway.app:3001`;
+// const socketUrl = `https://backend-production-e66d1f68.up.railway.app:3001`;
 const storageKeys = {
   screen: "stickman-game-screen",
   history: "stickman-game-history",
