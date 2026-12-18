@@ -42,6 +42,7 @@ test("basic attack hits the first position and minions attack before the turn sw
 
   assert.equal(result.targetPosition, 1);
   assert.equal(result.damage, 5);
+  assert.equal(result.message, "Alice dealt 5 damage to Minion 1.");
   assert.equal(player2.board.position1, null);
   assert.equal(player2.board.position4.health, 123);
   assert.equal(player1.isActive, false);
@@ -80,8 +81,22 @@ test("single-target damage attacks the first occupied enemy position", () => {
   assert.equal(result.effect, "singleTarget");
   assert.equal(result.damage, 20);
   assert.equal(result.targetPosition, 1);
+  assert.equal(result.message, "Alice dealt 20 damage to Minion 1.");
   assert.equal(player2.board.position1, null);
   assert.equal(player2.board.position2?.health, 20);
+});
+
+test("basic attack names the enemy class when no minions remain", () => {
+  const game = createMatch();
+  const [player1] = game.players;
+  assert.ok(player1);
+
+  const result = resolveTurn(game, player1.id, "basicAttack");
+
+  assert.equal(
+    result.message,
+    `Alice dealt ${result.damage} damage to Knight.`,
+  );
 });
 
 test("guard reduces damage during the opponent's next turn", () => {
