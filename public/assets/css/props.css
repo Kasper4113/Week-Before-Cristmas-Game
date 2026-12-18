@@ -347,11 +347,13 @@
   --duel-player-width: 16.56%;
   --duel-player-label-width: 11.5%;
   --duel-player-side: 0.8333%;
+  /* Keep HP labels at the original baseline while sprites move up. */
+  --duel-player-health-bottom: -5.6667%;
   --duel-minion-height: 28%;
   --duel-minion-width: 4.83%;
   position: absolute;
   z-index: 1;
-  bottom: 11%;
+  bottom: 14%;
   display: flex;
   align-items: flex-end;
   justify-content: space-around;
@@ -391,7 +393,7 @@
 }
 
 .duel-arena__unit--player .duel-arena__health {
-  bottom: 1%;
+  bottom: var(--duel-player-health-bottom);
 }
 
 .duel-arena__team--left .duel-arena__unit--player .duel-arena__character,
@@ -404,6 +406,14 @@
 .duel-arena__team--right .duel-arena__unit--player .duel-arena__unit-name,
 .duel-arena__team--right .duel-arena__unit--player .duel-arena__health {
   right: var(--duel-player-side);
+}
+
+.duel-arena__unit--player .duel-arena__character[src*="/LookingRight/"] {
+  transform: rotate(-5deg);
+}
+
+.duel-arena__unit--player .duel-arena__character[src*="/lookingLeft/"] {
+  transform: rotate(5deg);
 }
 
 .duel-arena__unit--minion {
@@ -438,7 +448,7 @@
 .duel-arena__unit--minion .duel-arena__health {
   position: absolute;
   z-index: 2;
-  top: 100%;
+  top: 105%;
   left: 50%;
   width: max-content;
   margin: 0;
@@ -634,8 +644,9 @@
 @media (max-width: 700px) {
   .duel-arena__team {
     --duel-player-height: 72%;
+    --duel-player-health-bottom: -7.1081%;
     --duel-minion-height: 28%;
-    bottom: 13%;
+    bottom: 16%;
     height: 37%;
   }
 

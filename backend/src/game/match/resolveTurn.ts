@@ -51,7 +51,8 @@ export function resolveTurn(
     if (attack) {
       result.damage = attack.damage;
       result.targetPosition = attack.position;
-      result.message = `${player.name} dealt ${attack.damage} damage at position ${attack.position}.`;
+      const targetName = getTargetName(opponent, attack.position);
+      result.message = `${player.name} dealt ${attack.damage} damage to ${targetName}.`;
     }
   } else {
     const diceEffect = rollDice();
@@ -71,10 +72,11 @@ export function resolveTurn(
         if (attack) {
           result.damage = attack.damage;
           result.targetPosition = attack.position;
+          const targetName = getTargetName(opponent, attack.position);
+          result.message = `${player.name} dealt ${attack.damage} damage to ${targetName}.`;
+        } else {
+          result.message = `${player.name} had no target to attack.`;
         }
-        result.message = attack
-          ? `${player.name} dealt ${attack.damage} damage at position ${attack.position}.`
-          : `${player.name} had no target to attack.`;
         break;
       }
       case "guard":
@@ -113,6 +115,14 @@ export function resolveTurn(
 
   game.lastAction = result;
   return result;
+}
+
+function getTargetName(target: GamePlayer, position: number): string {
+  if (position === 4) {
+    return target.className.charAt(0).toUpperCase() + target.className.slice(1);
+  }
+
+  return `Minion ${position}`;
 }
 
 function damageAllPositions(player: GamePlayer, baseDamage: number): number {
