@@ -2,17 +2,12 @@ import { createBackButton } from "./backButton.js";
 import { createCharacter } from "./class.js";
 import { createTitle } from "./title.js";
 import { createTextButton } from "./button.js";
+// Dice, win/lose, and turn counter view changes
+import { createDiceRollArena } from "./diceRollArena.js";
+import { createWinLoseText } from "./winLoseText.js";
+import { createTurnCounter } from "./turnCounter.js";
 
 export const duelArenaImageUrl = "/img/baggrounds/DuelArena.png";
-
-const effectLabels = {
-  aoe: "Area damage",
-  singleTarget: "Single target damage",
-  guard: "Guard",
-  tumble: "Tumble",
-  miss: "Miss",
-  summonMinion: "Summon minion",
-};
 
 function createUnit(
   className,
@@ -108,22 +103,9 @@ export function createDuelArena(game, playerId, onAction, onBack) {
     );
   }
 
-  const dicePanel = document.createElement("div");
-  dicePanel.className = "duel-arena__dice-panel";
-  dicePanel.setAttribute("aria-live", "polite");
+  // Dice and win/lose view changes
   const lastAction = game.lastAction;
-  if (lastAction?.roll) {
-    const diceFace = document.createElement("img");
-    diceFace.className = "duel-arena__dice-face";
-    diceFace.src = `/img/props/dice/diceFace${lastAction.roll}.svg`;
-    diceFace.alt = `Dice face ${lastAction.roll}`;
-    dicePanel.append(diceFace);
-
-    const effect = document.createElement("p");
-    effect.className = "duel-arena__effect";
-    effect.textContent = effectLabels[lastAction.effect] || lastAction.effect;
-    dicePanel.append(effect);
-  }
+  const dicePanel = createDiceRollArena(lastAction, leftPlayer?.id, rightPlayer?.id);
 
   const turnStatus = document.createElement("p");
   turnStatus.className = "duel-arena__turn";
@@ -151,7 +133,23 @@ export function createDuelArena(game, playerId, onAction, onBack) {
   actions.append(basicAttack, rollDice);
   background.append(dicePanel, turnStatus, result, actions);
 
+  // Dice, win/lose, and turn counter view changes
+  const turnCounter = createTurnCounter(game.turnNumber);
+  background.append(turnCounter);
+
+  const winLoseText = createWinLoseText(localPlayer?.status);
+  if (winLoseText) background.append(winLoseText);
+
   background.append(backgroundImage, title);
+  // Reset button shown only after the match is over
+  if (game.status === "finished") {
+    const resetButton = createTextButton("Reset", {
+      className: "duel-arena__reset-button",
+      onClick: onBack,
+    });
+    background.append(resetButton);
+  }
+
   const backButton = createBackButton(onBack);
   backButton.classList.add("duel-arena__back-button");
   background.append(backButton);
