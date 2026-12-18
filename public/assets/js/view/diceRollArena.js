@@ -7,42 +7,30 @@ export const effectLabels = {
   summonMinion: "Summon minion",
 };
 
-let lastDiceRoll = null;
-let lastDiceEffect = null;
-let lastDicePlayerId = null;
-
 export function createDiceRollArena(lastAction, leftPlayerId, rightPlayerId) {
   const panel = document.createElement("div");
   panel.className = "duel-arena__dice-panel";
   panel.setAttribute("aria-live", "polite");
 
-  if (lastAction?.roll) {
-    lastDiceRoll = lastAction.roll;
-    lastDiceEffect = lastAction.effect;
-  }
-  if (lastAction?.playerId) {
-    lastDicePlayerId = lastAction.playerId;
-  }
+  if (lastAction?.action !== "roll" || !lastAction.roll) return panel;
 
-  if (lastDicePlayerId === rightPlayerId) {
+  if (lastAction.playerId === rightPlayerId) {
     panel.classList.add("duel-arena__dice-panel--right");
-  } else if (lastDicePlayerId === leftPlayerId) {
+  } else if (lastAction.playerId === leftPlayerId) {
     panel.classList.add("duel-arena__dice-panel--left");
   }
 
-  if (lastDiceRoll) {
-    const diceFace = document.createElement("img");
-    diceFace.className = "duel-arena__dice-face";
-    diceFace.src = `/img/props/dice/diceFace${lastDiceRoll}.svg`;
-    diceFace.alt = `Dice face ${lastDiceRoll}`;
-    panel.append(diceFace);
+  const diceFace = document.createElement("img");
+  diceFace.className = "duel-arena__dice-face";
+  diceFace.src = `/img/props/dice/diceFace${lastAction.roll}.svg`;
+  diceFace.alt = `Dice face ${lastAction.roll}`;
+  panel.append(diceFace);
 
-    if (lastDiceEffect) {
-      const effect = document.createElement("p");
-      effect.className = "duel-arena__effect";
-      effect.textContent = effectLabels[lastDiceEffect] || lastDiceEffect;
-      panel.append(effect);
-    }
+  if (lastAction.effect) {
+    const effect = document.createElement("p");
+    effect.className = "duel-arena__effect";
+    effect.textContent = effectLabels[lastAction.effect] || lastAction.effect;
+    panel.append(effect);
   }
 
   return panel;
