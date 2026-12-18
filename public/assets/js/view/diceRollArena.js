@@ -1,8 +1,49 @@
-// Here I want you to try and display the diceroll better, all 6 faces of the diceroll you can find in img/props/dice and then they lie here.
-// Could you move them towards the top left cornor a bit, so they are like 25% / 25% from the wall and top in that cornor.
-// and have the dice not dissapear after you click the roll dice.
+export const effectLabels = {
+  aoe: "Area damage",
+  singleTarget: "Single target damage",
+  guard: "Guard",
+  tumble: "Tumble",
+  miss: "Miss",
+  summonMinion: "Summon minion",
+};
 
-// I also want you to move the diceroll thing in here.
+let lastDiceRoll = null;
+let lastDiceEffect = null;
+let lastDicePlayerId = null;
 
+export function createDiceRollArena(lastAction, leftPlayerId, rightPlayerId) {
+  const panel = document.createElement("div");
+  panel.className = "duel-arena__dice-panel";
+  panel.setAttribute("aria-live", "polite");
 
-// OBS if you do anything in another file that is not this one or winLoseText.js, just encase your changes in like comments so it is easy for me to find
+  if (lastAction?.roll) {
+    lastDiceRoll = lastAction.roll;
+    lastDiceEffect = lastAction.effect;
+  }
+  if (lastAction?.playerId) {
+    lastDicePlayerId = lastAction.playerId;
+  }
+
+  if (lastDicePlayerId === rightPlayerId) {
+    panel.classList.add("duel-arena__dice-panel--right");
+  } else if (lastDicePlayerId === leftPlayerId) {
+    panel.classList.add("duel-arena__dice-panel--left");
+  }
+
+  if (lastDiceRoll) {
+    const diceFace = document.createElement("img");
+    diceFace.className = "duel-arena__dice-face";
+    diceFace.src = `/img/props/dice/diceFace${lastDiceRoll}.svg`;
+    diceFace.alt = `Dice face ${lastDiceRoll}`;
+    panel.append(diceFace);
+
+    if (lastDiceEffect) {
+      const effect = document.createElement("p");
+      effect.className = "duel-arena__effect";
+      effect.textContent = effectLabels[lastDiceEffect] || lastDiceEffect;
+      panel.append(effect);
+    }
+  }
+
+  return panel;
+}
