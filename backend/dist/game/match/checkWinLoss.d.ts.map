@@ -1,0 +1,1 @@
+{"version":3,"file":"checkWinLoss.d.ts","sourceRoot":"","sources":["../../../src/game/match/checkWinLoss.ts"],"names":[],"mappings":"AAAA,wBAAgB,YAAY,CAC1B,MAAM,EAAE;IACN,MAAM,EAAE,MAAM,CAAC;IACf,MAAM,EAAE,KAAK,GAAG,MAAM,GAAG,SAAS,CAAC;CACpC,EACD,KAAK,EAAE;IACL,MAAM,EAAE,MAAM,CAAC;IACf,MAAM,EAAE,KAAK,GAAG,MAAM,GAAG,SAAS,CAAC;CACpC,GACA,OAAO,CAyBT"}
