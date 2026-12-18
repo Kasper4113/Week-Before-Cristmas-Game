@@ -6,7 +6,7 @@ import { mountHostOrJoin } from "./view/hostOrJoin.js";
 import { mountJoinGame } from "./view/joinGame.js";
 
 const app = document.getElementById("app");
-const socketUrl = `wss://${window.location.hostname}:3001`;
+const socketUrl = window.location.origin;
 const storageKeys = {
   screen: "stickman-game-screen",
   history: "stickman-game-history",
@@ -224,7 +224,7 @@ async function loadSocketIoClient() {
     script.src = `${socketUrl}/socket.io/socket.io.js`;
     script.onload = resolve;
     script.onerror = () => reject(
-      new Error("Could not load the game server client. Start the backend on port 3001."),
+      new Error("Could not load the game server client. Check that the game server is available."),
     );
     document.head.append(script);
   });
