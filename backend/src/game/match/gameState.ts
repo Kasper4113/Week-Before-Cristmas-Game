@@ -17,6 +17,7 @@ export function createPlayer(
   return {
     id: randomUUID(),
     socketId,
+    sessionToken: randomUUID(),
     name,
     className,
     isActive: false,

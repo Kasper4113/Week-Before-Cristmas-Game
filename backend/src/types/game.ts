@@ -50,14 +50,28 @@ export interface ClientToServerEvents {
   "lobby:join": (
     payload: { code: string; playerName: string; className: PlayerClass },
   ) => void;
+  "lobby:resume": (payload: { sessionToken: string }) => void;
   "lobby:start": () => void;
   "lobby:leave": () => void;
   "match:action": (payload: { action: TurnAction }) => void;
 }
 
 export interface ServerToClientEvents {
-  "lobby:created": (payload: { game: GameView; playerId: string }) => void;
-  "lobby:joined": (payload: { game: GameView; playerId: string }) => void;
+  "lobby:created": (payload: {
+    game: GameView;
+    playerId: string;
+    sessionToken: string;
+  }) => void;
+  "lobby:joined": (payload: {
+    game: GameView;
+    playerId: string;
+    sessionToken: string;
+  }) => void;
+  "lobby:resumed": (payload: {
+    game: GameView;
+    playerId: string;
+    sessionToken: string;
+  }) => void;
   "lobby:updated": (game: GameView) => void;
   "lobby:closed": (message: string) => void;
   "match:started": (game: GameView) => void;

@@ -29,6 +29,7 @@ export interface PlayerIdentity {
 
 export interface GamePlayer extends PlayerIdentity {
   socketId: string;
+  sessionToken: string;
   isActive: boolean;
   board: PlayerBoard;
 }
