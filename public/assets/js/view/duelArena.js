@@ -107,9 +107,8 @@ export function createDuelArena(game, playerId, onAction, onBack) {
   const lastAction = game.lastAction;
   const dicePanel = createDiceRollArena(
     lastAction,
-    leftPlayer,
-    rightPlayer,
-    game.startingRolls,
+    leftPlayer?.id,
+    rightPlayer?.id,
   );
 
   const turnStatus = document.createElement("p");
