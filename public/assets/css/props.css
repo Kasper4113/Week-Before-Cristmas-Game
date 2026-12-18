@@ -341,30 +341,31 @@
 }
 
 .duel-arena__team {
+  /* Coordinates are percentages of the 1920px-wide arena image. */
   --duel-player-bottom: 9%;
   --duel-player-height: 72%;
-  --duel-player-width: 36%;
-  --duel-player-side: 5.5%;
+  --duel-player-width: 16.56%;
+  --duel-player-label-width: 11.5%;
+  --duel-player-side: 0.8333%;
   --duel-minion-height: 28%;
-  --duel-minion-width: 10.5%;
-  --duel-minion-gap: 4%;
+  --duel-minion-width: 4.83%;
   position: absolute;
   z-index: 1;
   bottom: 11%;
   display: flex;
   align-items: flex-end;
   justify-content: space-around;
-  width: 46%;
+  width: 100%;
   height: 45%;
 }
 
 .duel-arena__team--left {
-  left: 1%;
+  left: 0;
   flex-direction: row-reverse;
 }
 
 .duel-arena__team--right {
-  right: 1%;
+  right: 0;
 }
 
 .duel-arena__unit--player .duel-arena__character {
@@ -380,7 +381,7 @@
   position: absolute;
   z-index: 2;
   box-sizing: border-box;
-  width: 25%;
+  width: var(--duel-player-label-width);
   margin: 0;
   text-align: center;
 }
@@ -445,41 +446,27 @@
 }
 
 .duel-arena__team--left .duel-arena__unit--minion-1 {
-  left: calc(var(--duel-player-side) + var(--duel-player-width) + 2rem);
+  left: 17.34375%;
 }
 
 .duel-arena__team--left .duel-arena__unit--minion-2 {
-  left: calc(
-    var(--duel-player-side) + var(--duel-player-width) + 2rem +
-    var(--duel-minion-width) + var(--duel-minion-gap)
-  );
+  left: 25%;
 }
 
 .duel-arena__team--left .duel-arena__unit--minion-3 {
-  left: calc(
-    var(--duel-player-side) + var(--duel-player-width) + 2rem +
-    var(--duel-minion-width) + var(--duel-minion-width) +
-    var(--duel-minion-gap) + var(--duel-minion-gap)
-  );
+  left: 32.552083%;
 }
 
 .duel-arena__team--right .duel-arena__unit--minion-1 {
-  right: calc(var(--duel-player-side) + var(--duel-player-width) + 2rem);
+  right: 17.34375%;
 }
 
 .duel-arena__team--right .duel-arena__unit--minion-2 {
-  right: calc(
-    var(--duel-player-side) + var(--duel-player-width) + 2rem +
-    var(--duel-minion-width) + var(--duel-minion-gap)
-  );
+  right: 25%;
 }
 
 .duel-arena__team--right .duel-arena__unit--minion-3 {
-  right: calc(
-    var(--duel-player-side) + var(--duel-player-width) + 2rem +
-    var(--duel-minion-width) + var(--duel-minion-width) +
-    var(--duel-minion-gap) + var(--duel-minion-gap)
-  );
+  right: 32.552083%;
 }
 
 .duel-arena__unit {
@@ -598,11 +585,9 @@
 
 @media (max-width: 700px) {
   .duel-arena__team {
-    --duel-minion-gap: 2%;
     --duel-player-height: 72%;
     --duel-minion-height: 28%;
     bottom: 13%;
-    width: 49%;
     height: 37%;
   }
 
