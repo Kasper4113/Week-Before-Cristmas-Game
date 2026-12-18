@@ -53,6 +53,7 @@ export interface SocketData {
 }
 
 export interface ClientToServerEvents {
+  "chat:message": (message: { name: string; text: string }) => void;
   "lobby:host": (payload: { playerName: string; className: PlayerClass }) => void;
   "lobby:join": (
     payload: { code: string; playerName: string; className: PlayerClass },
@@ -64,6 +65,8 @@ export interface ClientToServerEvents {
 }
 
 export interface ServerToClientEvents {
+  "chat:message": (message: { name: string; text: string; timestamp: number }) => void;
+  "chat:error": (message: string) => void;
   "lobby:created": (payload: {
     game: GameView;
     playerId: string;

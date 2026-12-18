@@ -13,7 +13,7 @@
   "type": "module",
   "main": "index.js",
   "scripts": {
-    "dev": "tsx src/index.ts",
+    "dev": "tsx backend/src/index.ts",
     "dev:backend": "tsx backend/src/index.ts",
     "test": "tsx --test backend/test/resolveTurn.test.ts"
   },
