@@ -105,18 +105,22 @@ export function createDuelArena(game, playerId, onAction, onBack) {
 
   // Dice and win/lose view changes
   const lastAction = game.lastAction;
-  const dicePanel = createDiceRollArena(lastAction, leftPlayer?.id, rightPlayer?.id);
+  const dicePanel = createDiceRollArena(
+    lastAction,
+    leftPlayer,
+    rightPlayer,
+    game.startingRolls,
+  );
 
   const turnStatus = document.createElement("p");
   turnStatus.className = "duel-arena__turn";
-  turnStatus.textContent = game.status === "finished"
-    ? localPlayer?.status === "win" ? "You won!" : "You lost!"
-    : localTurn ? "Your turn" : "Opponent's turn";
+  turnStatus.hidden = game.status === "finished";
+  turnStatus.textContent = localTurn ? "Your turn" : "Opponent's turn";
 
   const result = document.createElement("p");
   result.className = "duel-arena__result";
   result.setAttribute("aria-live", "polite");
-  result.textContent = lastAction?.message || "";
+  result.textContent = formatLastActionMessage(lastAction, game.players);
 
   const actions = document.createElement("div");
   actions.className = "duel-arena__actions";
@@ -155,6 +159,43 @@ export function createDuelArena(game, playerId, onAction, onBack) {
   background.append(backButton);
   page.append(background);
   return page;
+}
+
+function formatLastActionMessage(lastAction, players) {
+  if (!lastAction) {
+    return "";
+  }
+
+  const isTargetedAttack = lastAction.action === "basicAttack" ||
+    (lastAction.action === "roll" && lastAction.effect === "singleTarget");
+  if (!isTargetedAttack || lastAction.targetPosition === null) {
+    return lastAction.message || "";
+  }
+
+  const attacker = players.find((player) => player.id === lastAction.playerId);
+  const target = players.find((player) => player.id !== lastAction.playerId);
+  if (!attacker || !target) {
+    return lastAction.message || "";
+  }
+
+  const messages = [
+    `${attacker.name} dealt ${lastAction.damage} damage to ${getTargetName(target, lastAction.targetPosition)}.`,
+  ];
+  for (const attack of lastAction.minionAttacks || []) {
+    messages.push(
+      `${getTargetName(attacker, attack.minionPosition)} dealt ${attack.damage} damage to ${getTargetName(target, attack.targetPosition)}.`,
+    );
+  }
+
+  return messages.join(" ");
+}
+
+function getTargetName(player, position) {
+  if (position === 4) {
+    return player.className.charAt(0).toUpperCase() + player.className.slice(1);
+  }
+
+  return `Minion ${position}`;
 }
 
 export function mountDuelArena(root, game, playerId, onAction, onBack) {

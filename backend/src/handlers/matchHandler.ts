@@ -59,7 +59,7 @@ export function registerMatchHandlers(
 
     game.status = "playing";
     game.turnNumber = 1;
-    determineStartingPlayer(player1, player2);
+    game.startingRolls = determineStartingPlayer(player1, player2);
     io.to(game.code).emit("match:started", toGameView(game));
   });
 

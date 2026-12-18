@@ -22,12 +22,18 @@ export interface TurnResult {
   message: string;
 }
 
+export interface StartingRolls {
+  player1Roll: number;
+  player2Roll: number;
+}
+
 export interface GameState {
   code: string;
   hostPlayerId: string;
   status: GameStatus;
   turnNumber: number;
   players: GamePlayer[];
+  startingRolls: StartingRolls | null;
   lastAction: TurnResult | null;
 }
 
@@ -37,6 +43,7 @@ export interface GameView {
   status: GameStatus;
   turnNumber: number;
   players: PlayerView[];
+  startingRolls: StartingRolls | null;
   lastAction: TurnResult | null;
 }
 
