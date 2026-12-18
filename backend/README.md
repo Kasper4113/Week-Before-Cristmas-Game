@@ -1,14 +1,20 @@
 # Game backend
 
-Start the backend from the repository root:
+Start the server locally from the repository root:
 
 ```sh
-npm run dev:backend
+npm --prefix backend run dev
 ```
 
-It listens on port `3001` by default. `GET /health` returns the server health.
+The server serves both the frontend and game backend, including Socket.IO, from
+the same origin. It listens on port `3001` by default. `GET /health` returns
+the server health.
 Set `PORT` to change the port or `CLIENT_ORIGIN` to configure the Socket.IO CORS
 origin.
+
+For Railway, set the service Root Directory to `/backend` and its Start Command
+to `npm run dev`. This starts `src/index.ts` from the backend directory so the
+frontend and Socket.IO endpoints are available from the same public URL.
 
 ## Socket.IO events
 

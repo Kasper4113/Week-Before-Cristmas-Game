@@ -13,9 +13,9 @@
   "type": "module",
   "main": "index.js",
   "scripts": {
-    "dev": "tsx backend/src/index.ts",
-    "dev:backend": "tsx backend/src/index.ts",
-    "test": "tsx --test backend/test/resolveTurn.test.ts"
+    "dev": "tsx src/index.ts",
+    "dev:backend": "tsx src/index.ts",
+    "test": "tsx --test test/resolveTurn.test.ts"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",

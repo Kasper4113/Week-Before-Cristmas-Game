@@ -224,7 +224,7 @@ async function loadSocketIoClient() {
     script.src = `${socketUrl}/socket.io/socket.io.js`;
     script.onload = resolve;
     script.onerror = () => reject(
-      new Error("Could not load the game server client. Check that the game server is available."),
+      new Error(`Could not load the game server client from ${socketUrl}.`),
     );
     document.head.append(script);
   });
@@ -246,7 +246,7 @@ function registerSocketHandlers() {
   });
 
   socket.on("connect_error", () => {
-    showNotice("Could not connect to the game server. Make sure the backend is running on port 3001.");
+    showNotice(`Could not connect to the game server at ${socketUrl}.`);
   });
 
   const handleLobbyEntry = (payload) => {
