@@ -546,6 +546,32 @@
   transform: translate(50%, -50%);
 }
 
+.duel-arena__dice-panel--starting {
+  top: 24%;
+  left: 50%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 2vw, 24px);
+  transform: translate(-50%, -50%);
+}
+
+.duel-arena__starting-roll {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.duel-arena__starting-name,
+.duel-arena__starting-message {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.duel-arena__starting-message {
+  grid-column: 1 / -1;
+}
+
 .duel-arena__dice-face {
   width: clamp(40px, 5vw, 72px);
   height: auto;

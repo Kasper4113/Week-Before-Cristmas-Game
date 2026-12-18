@@ -107,6 +107,15 @@ export function resolveTurn(
     finishIfNeeded(game);
   }
 
+  if (result.minionAttacks.length > 0) {
+    const minionMessages = result.minionAttacks.map((attack) =>
+      `${getTargetName(player, attack.minionPosition)} dealt ${attack.damage} damage to ${getTargetName(opponent, attack.targetPosition)}.`,
+    );
+    result.message = [result.message, ...minionMessages]
+      .filter((message) => message.length > 0)
+      .join(" ");
+  }
+
   if (game.status === "playing") {
     opponent.board.position4.incomingDamageMultiplier = 1;
     switchActivePlayer(game.players);

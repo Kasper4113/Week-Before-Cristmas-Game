@@ -52,6 +52,7 @@ export function registerLobbyHandlers(
       status: "waiting",
       turnNumber: 0,
       players: [player],
+      startingRolls: null,
       lastAction: null,
     };
 

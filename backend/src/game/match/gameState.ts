@@ -41,6 +41,7 @@ export function toGameView(game: GameState): GameView {
     status: game.status,
     turnNumber: game.turnNumber,
     lastAction: game.lastAction,
+    startingRolls: game.startingRolls,
     players: game.players.map((player) => ({
       id: player.id,
       name: player.name,
