@@ -6,14 +6,26 @@ import { mountHostOrJoin } from "./view/hostOrJoin.js";
 import { mountJoinGame } from "./view/joinGame.js";
 
 const app = document.getElementById("app");
-const screenHistory = [];
 const socketUrl = `http://${window.location.hostname}:3001`;
+const storageKeys = {
+  screen: "stickman-game-screen",
+  history: "stickman-game-history",
+  sessionToken: "stickman-game-session",
+  pendingMode: "stickman-game-pending-mode",
+  pendingCode: "stickman-game-pending-code",
+  joinCodeDraft: "stickman-game-join-code-draft",
+};
+const screenHistory = (sessionStorage.getItem(storageKeys.history) || "")
+  .split(",")
+  .filter(Boolean);
+let currentScreenName = sessionStorage.getItem(storageKeys.screen) || "front-page";
 let socket;
-let currentScreen;
-let pendingMode;
-let pendingCode;
+let pendingMode = sessionStorage.getItem(storageKeys.pendingMode);
+let pendingCode = sessionStorage.getItem(storageKeys.pendingCode);
+let sessionToken = sessionStorage.getItem(storageKeys.sessionToken);
 let game;
 let playerId;
+let resumePending = Boolean(sessionToken);
 
 function showNotice(message) {
   let notice = app.querySelector(".game-notice");
@@ -30,33 +42,49 @@ function clearNotice() {
   app.querySelector(".game-notice")?.remove();
 }
 
-function navigateTo(screen) {
-  screenHistory.push(currentScreen);
-  currentScreen = screen;
+function persistHistory() {
+  sessionStorage.setItem(storageKeys.history, screenHistory.join(","));
+}
+
+function showScreen(screenName) {
+  const renderer = screenRenderers[screenName];
+  if (!renderer) {
+    showScreen("front-page");
+    return;
+  }
+  currentScreenName = screenName;
+  sessionStorage.setItem(storageKeys.screen, screenName);
   clearNotice();
-  currentScreen();
+  renderer();
+}
+
+function navigateTo(screenName) {
+  screenHistory.push(currentScreenName);
+  persistHistory();
+  showScreen(screenName);
 }
 
 function goBack() {
   const previousScreen = screenHistory.pop();
   if (!previousScreen) return;
-  currentScreen = previousScreen;
-  clearNotice();
-  currentScreen();
+  persistHistory();
+  showScreen(previousScreen);
 }
 
 function showFrontPage() {
-  mountFrontPage(app, () => navigateTo(showHostOrJoin));
+  mountFrontPage(app, () => navigateTo("host-or-join"));
 }
 
 function showHostOrJoin() {
   mountHostOrJoin(
     app,
-    () => navigateTo(showJoinGame),
+    () => navigateTo("join-game"),
     () => {
       pendingMode = "host";
       pendingCode = null;
-      navigateTo(showChooseClass);
+      sessionStorage.setItem(storageKeys.pendingMode, pendingMode);
+      sessionStorage.removeItem(storageKeys.pendingCode);
+      navigateTo("choose-class");
     },
     goBack,
   );
@@ -68,9 +96,14 @@ function showJoinGame() {
     (code) => {
       pendingMode = "join";
       pendingCode = code.toUpperCase();
-      navigateTo(showChooseClass);
+      sessionStorage.setItem(storageKeys.pendingMode, pendingMode);
+      sessionStorage.setItem(storageKeys.pendingCode, pendingCode);
+      sessionStorage.removeItem(storageKeys.joinCodeDraft);
+      navigateTo("choose-class");
     },
     goBack,
+    sessionStorage.getItem(storageKeys.joinCodeDraft) || "",
+    (code) => sessionStorage.setItem(storageKeys.joinCodeDraft, code),
   );
 }
 
@@ -78,15 +111,14 @@ function showChooseClass() {
   mountChooseClass(
     app,
     (className) => {
-      if (!socket) {
-        showNotice("Could not load the game server client. Start the backend and refresh.");
+      if (!socket?.connected) {
+        showNotice("Could not connect to the game server. Make sure the backend is running on port 3001.");
         return;
       }
 
-      const classKey = className.toLowerCase();
       const payload = {
         playerName: className,
-        className: classKey,
+        className: className.toLowerCase(),
       };
 
       if (pendingMode === "host") {
@@ -125,19 +157,63 @@ function showBattle() {
   );
 }
 
-function leaveGame() {
-  socket.emit("lobby:leave");
-  resetGame();
-  screenHistory.length = 0;
-  currentScreen = showHostOrJoin;
-  currentScreen();
+const screenRenderers = {
+  "front-page": showFrontPage,
+  "host-or-join": showHostOrJoin,
+  "join-game": showJoinGame,
+  "choose-class": showChooseClass,
+  lobby: showLobby,
+  battle: showBattle,
+};
+
+function showCurrentGame() {
+  showScreen(game.status === "waiting" ? "lobby" : "battle");
 }
 
-function resetGame() {
+function saveSessionToken(token) {
+  sessionToken = token;
+  sessionStorage.setItem(storageKeys.sessionToken, token);
+}
+
+function clearGameSession() {
   game = null;
   playerId = null;
-  pendingCode = null;
+  sessionToken = null;
   pendingMode = null;
+  pendingCode = null;
+  resumePending = false;
+  sessionStorage.removeItem(storageKeys.sessionToken);
+  sessionStorage.removeItem(storageKeys.pendingMode);
+  sessionStorage.removeItem(storageKeys.pendingCode);
+  sessionStorage.removeItem(storageKeys.joinCodeDraft);
+}
+
+function leaveGame() {
+  if (socket?.connected) {
+    socket.emit("lobby:leave");
+  }
+  clearGameSession();
+  screenHistory.length = 0;
+  persistHistory();
+  showScreen("host-or-join");
+}
+
+function showReconnectScreen() {
+  const main = document.createElement("main");
+  main.className = "game-reconnecting";
+  const message = document.createElement("p");
+  message.textContent = "Reconnecting to your game...";
+  main.append(message);
+  app.replaceChildren(main);
+}
+
+function handleResumeError(message) {
+  resumePending = false;
+  clearGameSession();
+  screenHistory.length = 0;
+  persistHistory();
+  showScreen("host-or-join");
+  showNotice(message);
 }
 
 async function loadSocketIoClient() {
@@ -160,65 +236,86 @@ async function loadSocketIoClient() {
 }
 
 function registerSocketHandlers() {
-  socket.on("connect", clearNotice);
+  socket.on("connect", () => {
+    if (sessionToken) {
+      resumePending = true;
+      socket.emit("lobby:resume", { sessionToken });
+    } else {
+      clearNotice();
+    }
+  });
+
   socket.on("connect_error", () => {
     showNotice("Could not connect to the game server. Make sure the backend is running on port 3001.");
   });
 
-  socket.on("lobby:created", (payload) => {
+  const handleLobbyEntry = (payload) => {
     game = payload.game;
     playerId = payload.playerId;
-    showLobby();
-  });
+    saveSessionToken(payload.sessionToken);
+    pendingMode = null;
+    pendingCode = null;
+    sessionStorage.removeItem(storageKeys.pendingMode);
+    sessionStorage.removeItem(storageKeys.pendingCode);
+    sessionStorage.removeItem(storageKeys.joinCodeDraft);
+    showCurrentGame();
+  };
 
-  socket.on("lobby:joined", (payload) => {
-    game = payload.game;
-    playerId = payload.playerId;
-    showLobby();
+  socket.on("lobby:created", handleLobbyEntry);
+  socket.on("lobby:joined", handleLobbyEntry);
+  socket.on("lobby:resumed", (payload) => {
+    resumePending = false;
+    handleLobbyEntry(payload);
   });
 
   socket.on("lobby:updated", (updatedGame) => {
     game = updatedGame;
-    if (game.status === "waiting") {
-      showLobby();
-    } else {
-      showBattle();
-    }
+    showCurrentGame();
   });
 
   socket.on("lobby:closed", (message) => {
-    if (!game) return;
-    resetGame();
+    clearGameSession();
     screenHistory.length = 0;
-    currentScreen = showHostOrJoin;
-    currentScreen();
+    persistHistory();
+    showScreen("host-or-join");
     showNotice(message);
   });
 
   socket.on("match:started", (updatedGame) => {
     game = updatedGame;
-    showBattle();
+    showCurrentGame();
   });
 
   socket.on("match:updated", (updatedGame) => {
     game = updatedGame;
-    if (game.status === "finished") {
-      showBattle();
-      return;
-    }
-    showBattle();
+    showCurrentGame();
   });
 
-  socket.on("game:error", showNotice);
+  socket.on("game:error", (message) => {
+    if (resumePending) {
+      handleResumeError(message);
+      return;
+    }
+    showNotice(message);
+  });
 }
 
-currentScreen = showFrontPage;
-currentScreen();
+if (sessionToken) {
+  showReconnectScreen();
+} else if (currentScreenName === "lobby" || currentScreenName === "battle") {
+  showScreen("host-or-join");
+} else {
+  showScreen(currentScreenName);
+}
 
 try {
   const io = await loadSocketIoClient();
-  socket = io(socketUrl);
+  socket = io(socketUrl, { autoConnect: false });
   registerSocketHandlers();
+  socket.connect();
 } catch (error) {
+  if (!sessionToken) {
+    showScreen(currentScreenName);
+  }
   showNotice(error instanceof Error ? error.message : "Could not load the game server client.");
 }

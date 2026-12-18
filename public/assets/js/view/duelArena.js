@@ -28,7 +28,6 @@ function createUnit(
     "duel-arena__unit",
     empty ? "duel-arena__unit--empty" : "",
     isPlayer ? "duel-arena__unit--player" : "",
-    isPlayer && className === "Knight" ? "duel-arena__unit--knight" : "",
     minionPosition ? "duel-arena__unit--minion" : "",
     minionPosition ? `duel-arena__unit--minion-${minionPosition}` : "",
   ].filter(Boolean).join(" ");
@@ -39,13 +38,7 @@ function createUnit(
     healthLabel.textContent = `${health} HP`;
 
     const character = createCharacter(className, direction, {
-      className: [
-        "duel-arena__character",
-        isPlayer && className === "Knight" ? "duel-arena__character--knight" : "",
-        isPlayer && (className === "Mage" || className === "Ranger")
-          ? "duel-arena__character--smaller"
-          : "",
-      ].filter(Boolean).join(" "),
+      className: "duel-arena__character",
     });
 
     const nameLabel = document.createElement("span");
@@ -74,7 +67,7 @@ function createTeam(player, direction) {
       false,
       index + 1,
     )
-    : createUnit("", isLeft ? "right" : "left", 0, "", true));
+    : createUnit("", isLeft ? "right" : "left", 0, "", true, false, index + 1));
 
   units.push(createUnit(
     className,
@@ -161,7 +154,8 @@ export function createDuelArena(game, playerId, onAction, onBack) {
   background.append(backgroundImage, title);
   const backButton = createBackButton(onBack);
   backButton.classList.add("duel-arena__back-button");
-  page.append(backButton, background);
+  background.append(backButton);
+  page.append(background);
   return page;
 }
 

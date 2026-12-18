@@ -62,6 +62,7 @@ export function registerLobbyHandlers(
     socket.emit("lobby:created", {
       game: toGameView(game),
       playerId: player.id,
+      sessionToken: player.sessionToken,
     });
   });
 
@@ -101,6 +102,7 @@ export function registerLobbyHandlers(
     socket.emit("lobby:joined", {
       game: toGameView(game),
       playerId: player.id,
+      sessionToken: player.sessionToken,
     });
   });
 }

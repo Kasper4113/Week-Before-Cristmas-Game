@@ -4,7 +4,12 @@ import { createTitle } from "./title.js";
 
 export const joinGameImageUrl = "/img/baggrounds/JoinGround.png";
 
-export function createJoinGame(onJoinHost, onBack) {
+export function createJoinGame(
+  onJoinHost,
+  onBack,
+  initialCode = "",
+  onCodeInput = () => {},
+) {
   const page = document.createElement("main");
   page.className = "join-game";
 
@@ -34,6 +39,8 @@ export function createJoinGame(onJoinHost, onBack) {
   codeInput.autocomplete = "off";
   codeInput.placeholder = "Enter join code";
   codeInput.setAttribute("aria-label", "Join code");
+  codeInput.value = initialCode;
+  codeInput.addEventListener("input", () => onCodeInput(codeInput.value));
 
   const joinButton = createTextButton(JOIN_HOST_BUTTON, {
     className: "join-game__button",
@@ -51,6 +58,8 @@ export function createJoinGame(onJoinHost, onBack) {
   return page;
 }
 
-export function mountJoinGame(root, onJoinHost, onBack) {
-  root.replaceChildren(createJoinGame(onJoinHost, onBack));
+export function mountJoinGame(root, onJoinHost, onBack, initialCode, onCodeInput) {
+  root.replaceChildren(
+    createJoinGame(onJoinHost, onBack, initialCode, onCodeInput),
+  );
 }
